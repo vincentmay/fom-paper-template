@@ -1,0 +1,14 @@
+# Private material (official forms, signatures, licensed full texts) and
+# secrets stay out of Git.
+private/
+.env
+.env.*
+!.env.example
+
+# Build output and locally installed tools
+build/
+.tools/
+
+# Operating system files
+.DS_Store
+Thumbs.db

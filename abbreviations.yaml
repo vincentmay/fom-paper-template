@@ -1,0 +1,17 @@
+# Abbreviations for the "Abkürzungsverzeichnis". Reference them in the text
+# with @key: the first use prints "long (short)", later uses only "short".
+# Only abbreviations that are actually used appear in the list.
+- key: csv
+  short: CSV
+  long: Comma-Separated Values
+- key: mqtt
+  short: MQTT
+  long: Message Queuing Telemetry Transport
+- key: rfc
+  short: RFC
+  long: Request for Comments
+- key: wp
+  short: AP
+  long: Arbeitspaket
+  plural: AP
+  longplural: Arbeitspakete

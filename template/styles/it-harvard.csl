@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  IT guideline (March 2024, version 1.4), citation with short reference in
+  the running text (Kurzbeleg, 6.2.3), written for this template. Citation:
+  "Nachname, Jahr, Fundstelle", e.g. "Theisen, 2017, S. 24"; more than three
+  authors as "Carraro et al." (6.2.3). The author writes the parentheses and
+  "vgl." around the citation, "(vgl. @key[S.~24])", because Typst cannot put
+  a prefix inside the parentheses of a citation. Bibliography: one alphabetical list by first
+  author, then year (6.3), entries without a final period, with DOI or URL
+  and access date (6.3, Anhang II).
+-->
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="never" default-locale="de-DE">
+  <info>
+    <title>FOM IT guideline: short reference in the text</title>
+    <id>https://github.com/vincentmay/fom-paper-template/blob/main/template/styles/it-harvard.csl</id>
+    <updated>2026-10-24T00:00:00+00:00</updated>
+  </info>
+  <locale>
+    <terms>
+      <term name="et-al">et al.</term>
+    </terms>
+  </locale>
+  <locale xml:lang="de">
+    <terms>
+      <term name="anonymous" form="short">o. V.</term>
+      <term name="no date" form="short">o. J.</term>
+      <term name="accessed">Zugriff am</term>
+    </terms>
+  </locale>
+  <macro name="author-family">
+    <names variable="author">
+      <name form="short" and="text" delimiter=", " delimiter-precedes-last="never"/>
+      <substitute>
+        <names variable="editor"/>
+        <text term="anonymous" form="short"/>
+      </substitute>
+    </names>
+  </macro>
+  <macro name="author-full">
+    <names variable="author">
+      <name name-as-sort-order="all" sort-separator=", " delimiter=", "/>
+      <substitute>
+        <names variable="editor"/>
+        <text term="anonymous" form="short"/>
+      </substitute>
+    </names>
+  </macro>
+  <macro name="year">
+    <choose>
+      <if variable="issued">
+        <date variable="issued">
+          <date-part name="year"/>
+        </date>
+      </if>
+      <else>
+        <text term="no date" form="short"/>
+      </else>
+    </choose>
+  </macro>
+  <macro name="editor">
+    <names variable="editor">
+      <name name-as-sort-order="all" sort-separator=", " delimiter=", "/>
+      <label form="short" prefix=" (" suffix=")"/>
+    </names>
+  </macro>
+  <macro name="edition">
+    <choose>
+      <if is-numeric="edition">
+        <group delimiter=" ">
+          <number variable="edition" form="ordinal"/>
+          <text term="edition" form="short"/>
+        </group>
+      </if>
+      <else>
+        <text variable="edition"/>
+      </else>
+    </choose>
+  </macro>
+  <macro name="publisher">
+    <group delimiter=": ">
+      <text variable="publisher-place"/>
+      <text variable="publisher"/>
+    </group>
+  </macro>
+  <macro name="published">
+    <group delimiter=", ">
+      <text macro="edition"/>
+      <text macro="publisher"/>
+      <date variable="issued">
+        <date-part name="year"/>
+      </date>
+    </group>
+  </macro>
+  <macro name="pages">
+    <group delimiter=" ">
+      <label variable="page" form="short"/>
+      <text variable="page"/>
+    </group>
+  </macro>
+  <macro name="access">
+    <choose>
+      <if variable="DOI">
+        <text variable="DOI" prefix="https://doi.org/"/>
+      </if>
+      <else-if variable="URL">
+        <group delimiter=" ">
+          <text variable="URL" prefix="&lt;" suffix="&gt;"/>
+          <group delimiter=" " prefix="[" suffix="]">
+            <text term="accessed"/>
+            <date variable="accessed" form="numeric"/>
+          </group>
+        </group>
+      </else-if>
+    </choose>
+  </macro>
+  <citation et-al-min="4" et-al-use-first="1" disambiguate-add-year-suffix="true">
+    <layout delimiter="; ">
+      <group delimiter=", ">
+        <text macro="author-family"/>
+        <text macro="year"/>
+        <text variable="locator"/>
+      </group>
+    </layout>
+  </citation>
+  <bibliography hanging-indent="true">
+    <sort>
+      <key macro="author-full"/>
+      <key variable="issued"/>
+      <key variable="title"/>
+    </sort>
+    <layout>
+      <group delimiter=" ">
+        <text macro="author-full"/>
+        <text macro="year" prefix="(" suffix="):"/>
+      </group>
+      <group delimiter=", " prefix=" ">
+        <text variable="title"/>
+        <choose>
+          <if type="article-journal article-magazine article-newspaper" match="any">
+            <group delimiter=" ">
+              <text value="in:"/>
+              <text variable="container-title"/>
+            </group>
+            <choose>
+              <if variable="volume">
+                <group delimiter=" ">
+                  <text variable="volume"/>
+                  <date variable="issued" prefix="(" suffix=")">
+                    <date-part name="year"/>
+                  </date>
+                </group>
+              </if>
+            </choose>
+            <group delimiter=" ">
+              <label variable="issue" form="short"/>
+              <text variable="issue"/>
+            </group>
+            <text macro="pages"/>
+          </if>
+          <else-if type="chapter paper-conference entry-encyclopedia entry-dictionary" match="any">
+            <group delimiter=" ">
+              <text value="in:"/>
+              <group delimiter=", ">
+                <text macro="editor"/>
+                <text variable="container-title"/>
+              </group>
+            </group>
+            <text macro="published"/>
+            <text macro="pages"/>
+          </else-if>
+          <else-if type="report">
+            <group delimiter=" ">
+              <text variable="genre"/>
+              <text variable="number"/>
+            </group>
+            <text macro="publisher"/>
+            <date variable="issued">
+              <date-part name="year"/>
+            </date>
+          </else-if>
+          <else-if type="thesis">
+            <text variable="genre"/>
+            <text variable="publisher"/>
+            <date variable="issued">
+              <date-part name="year"/>
+            </date>
+          </else-if>
+          <else-if type="webpage post post-weblog" match="any">
+            <text variable="container-title"/>
+          </else-if>
+          <else>
+            <text variable="container-title"/>
+            <text macro="published"/>
+          </else>
+        </choose>
+        <text macro="access"/>
+      </group>
+    </layout>
+  </bibliography>
+</style>

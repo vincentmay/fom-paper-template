@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  General FOM guideline (Stand Januar 2024) 1.6 and 2.9: AI applications are
+  cited with the system, its version and the date of the communication, e.g.
+  "ChatGPT, Version 3.5, Zugriff am 01.11.2023" in a footnote or in
+  parentheses in the text; the KI-Hilfsmittelverzeichnis lists "ChatGPT,
+  Version 3.5". The version comes from `edition`; the date is written as the
+  citation's supplement, `@key[Zugriff am 01.11.2023]`.
+-->
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="de-DE">
+  <info>
+    <title>FOM general guideline: AI applications</title>
+    <id>https://github.com/vincentmay/fom-paper-template/blob/main/template/styles/general-ai.csl</id>
+    <updated>2026-10-24T00:00:00+00:00</updated>
+  </info>
+  <macro name="tool">
+    <group delimiter=", ">
+      <text variable="title"/>
+      <group delimiter=" ">
+        <text term="version" text-case="capitalize-first"/>
+        <text variable="edition"/>
+      </group>
+    </group>
+  </macro>
+  <citation>
+    <layout delimiter="; ">
+      <group delimiter=", ">
+        <text macro="tool"/>
+        <text variable="locator"/>
+      </group>
+    </layout>
+  </citation>
+  <bibliography>
+    <sort>
+      <key variable="title"/>
+    </sort>
+    <layout>
+      <text macro="tool"/>
+    </layout>
+  </bibliography>
+</style>

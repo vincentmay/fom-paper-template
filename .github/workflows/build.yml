@@ -1,0 +1,80 @@
+# Builds the example paper on Windows, Linux and macOS with the setup and
+# build scripts that users run locally, and checks Typst formatting.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Times New Roman ships with Windows and macOS but not with Linux.
+      - name: Install Microsoft core fonts (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | sudo debconf-set-selections
+          sudo apt-get update
+          sudo apt-get install --yes ttf-mscorefonts-installer
+          fc-cache -f
+
+      - name: Set up Typst (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: scripts/setup.ps1
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: scripts/build.ps1
+
+      - name: Set up Typst
+        if: runner.os != 'Windows'
+        run: scripts/setup.sh
+      - name: Build
+        if: runner.os != 'Windows'
+        run: scripts/build.sh
+
+      - name: Run tests
+        shell: bash
+        run: tests/run.sh
+
+      - name: Convert a PDF page to SVG
+        shell: bash
+        run: scripts/pdf-to-svg.sh build/main.pdf --output build/title-page.svg
+      - name: Convert a PDF page to SVG (Windows PowerShell)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: scripts/pdf-to-svg.ps1 build/main.pdf -Output build/title-page-ps.svg
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pdf-${{ matrix.os }}
+          path: |
+            build/*.pdf
+            build/tests/*.pdf
+
+  format:
+    runs-on: ubuntu-latest
+    env:
+      TYPSTYLE_VERSION: 0.15.2
+      TYPSTYLE_SHA256: 4a00dc3270bbc545fb05d8d1c272f352ce68bf9e06d1cceba0126b4bcc1140ff
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check Typst formatting with typstyle
+        run: |
+          curl --fail --location --silent --show-error --output typstyle \
+            "https://github.com/typstyle-rs/typstyle/releases/download/v$TYPSTYLE_VERSION/typstyle-x86_64-unknown-linux-musl"
+          echo "$TYPSTYLE_SHA256  typstyle" | sha256sum --check
+          chmod +x typstyle
+          ./typstyle --check main.typ template chapters appendix tests
